@@ -24,7 +24,7 @@ tasks:
     path: /var/www/html/index.html
     state: absent
 
-# These will not be run unless triggered.
+# These will not be run unless triggered by a task.
 events:
 - name: Restart apache2
   kind: systemd

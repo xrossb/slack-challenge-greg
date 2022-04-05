@@ -2,6 +2,11 @@
 
 Edward Allen (hi@eallen.me), 2022
 
+This project contains the source for a tool called `greg`.
+
+* Example configuration is implemented in `hosts.yml` and `tasks.yml`.
+* `./files` contains the PHP application.
+
 ## Quick Start
 
 [Rust](https://www.rust-lang.org) (and `cargo`) is required. Install with [`rustup`](https://rustup.rs) or your system's package manager.
@@ -18,7 +23,7 @@ Edward Allen (hi@eallen.me), 2022
     greg tasks.yml hosts.yml
     ```
 
-See the [`greg` documentation](greg/README.md) for more info.
+See the [`greg` documentation](greg/README.md) for more usage info.
 
 ### Testing locally (with Docker)
 
