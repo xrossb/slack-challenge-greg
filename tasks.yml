@@ -1,0 +1,33 @@
+---
+# These tasks are always run in order.
+tasks:
+- name: Install apache2 and php
+  trigger: Restart apache2
+  kind: apt
+  args:
+    package: [apache2, php]
+
+- name: Deploy index.php
+  trigger: Restart apache2
+  kind: copy
+  args:
+    dest: /var/www/html/index.php
+    src: files/index.php
+    owner: root
+    group: root
+    mode: 644
+
+- name: Remove index.html
+  trigger: Restart apache2
+  kind: file
+  args:
+    path: /var/www/html/index.html
+    state: absent
+
+# These will not be run unless triggered.
+events:
+- name: Restart apache2
+  kind: systemd
+  args:
+    unit: apache2
+    state: restarted

@@ -1,0 +1,36 @@
+# Slack Challenge
+
+Edward Allen (hi@eallen.me), 2022
+
+## Quick Start
+
+[Rust](https://www.rust-lang.org) (and `cargo`) is required. Install with [`rustup`](https://rustup.rs) or your system's package manager.
+
+1. Install `greg`.
+
+    ```sh
+    cargo install --path ./greg
+    ```
+
+2. Run `greg` using provided host file and task file.
+
+    ```sh
+    greg tasks.yml hosts.yml
+    ```
+
+See the [`greg` documentation](greg/README.md) for more info.
+
+### Testing locally (with Docker)
+
+`target.Dockerfile`, `docker-compose.yml` and `docker_hosts.yml` have been provided to test deployment against a fleet of containers.
+
+```sh
+# Bring up the deploy targets.
+docker-compose up -d --build
+
+# Run the task sequence against the containers.
+greg tasks.yml docker_hosts.yml
+
+# Tear down the containers.
+docker-compose down
+```
