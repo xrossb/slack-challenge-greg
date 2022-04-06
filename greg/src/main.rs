@@ -5,12 +5,13 @@ mod tasks_file;
 mod util;
 
 use std::env;
+use std::error::Error;
 use std::process::exit;
 
 use host::{Host, HostSpec};
 use task::{Outcome, Presence, Task};
 
-fn main() {
+fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<_> = env::args().collect();
 
     if args.len() != 3 {
@@ -18,5 +19,9 @@ fn main() {
         exit(2);
     }
 
-    println!("Hello, world!");
+    let tasks_path = &args[1];
+    let tasks_file = tasks_file::load(tasks_path)
+        .map_err(|err| format!("failed to load {}: {}", tasks_path, err))?;
+
+    Ok(())
 }
