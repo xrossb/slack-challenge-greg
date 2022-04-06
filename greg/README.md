@@ -85,7 +85,7 @@ Task definitions use the following schema:
   # See available tasks below.
   kind: String
 
-  # Required, if the task-kind has any required arguments.
+  # Required.
   # See available tasks below for task-specific arguments.
   args: Object
 ```
