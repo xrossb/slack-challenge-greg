@@ -2,15 +2,13 @@ use std::borrow::Cow;
 
 use shell_escape::unix::escape;
 
-use crate::util::file::{self, Permissions};
+use crate::util::file::{self, PartialPermissions, Permissions};
 use crate::{task, Host, Outcome, Presence, Task};
 
 pub struct File {
     path: String,
     state: Presence,
-    owner: Option<String>,
-    group: Option<String>,
-    mode: Option<i32>,
+    perms: PartialPermissions,
 }
 
 impl File {
@@ -22,38 +20,10 @@ impl File {
             outcome = Outcome::Changed;
         }
 
-        if let Some(mode) = self.mode {
-            if current
-                .as_ref()
-                .map(|perms| perms.mode != mode)
-                .unwrap_or(true)
-            {
-                file::chmod(host, mode, &self.path)?;
-                outcome = Outcome::Changed;
-            }
-        }
-
-        if let Some(owner) = &self.owner {
-            if current
-                .as_ref()
-                .map(|perms| perms.owner != *owner)
-                .unwrap_or(true)
-            {
-                file::chown(host, owner, &self.path)?;
-                outcome = Outcome::Changed;
-            }
-        }
-
-        if let Some(group) = &self.group {
-            if current
-                .as_ref()
-                .map(|perms| perms.group != *group)
-                .unwrap_or(true)
-            {
-                file::chgrp(host, group, &self.path)?;
-                outcome = Outcome::Changed;
-            }
-        }
+        outcome = match file::ensure_permissions(host, &self.path, &current, &self.perms)? {
+            Outcome::Changed => Outcome::Changed,
+            _ => outcome,
+        };
 
         Ok(outcome)
     }
@@ -90,16 +60,12 @@ impl Task for File {
 
 impl From<FileArgs> for File {
     fn from(args: FileArgs) -> Self {
+        let perms = PartialPermissions::escaped(args.owner, args.group, args.mode);
+
         Self {
             path: escape(Cow::from(args.path)).into_owned(),
             state: args.state.unwrap_or(Presence::Present),
-            owner: args
-                .owner
-                .map(|owner| escape(Cow::from(owner)).into_owned()),
-            group: args
-                .group
-                .map(|group| escape(Cow::from(group)).into_owned()),
-            mode: args.mode,
+            perms,
         }
     }
 }
