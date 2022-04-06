@@ -42,7 +42,7 @@ pub struct PartialPermissions {
 
 impl PartialPermissions {
     pub fn new(owner: Option<String>, group: Option<String>, mode: Option<i32>) -> Self {
-        Self {owner, group, mode}
+        Self { owner, group, mode }
     }
 
     pub fn escaped(owner: Option<String>, group: Option<String>, mode: Option<i32>) -> Self {
@@ -137,7 +137,12 @@ pub fn md5sum(host: &mut dyn Host, path: &str) -> Result<String, Box<dyn Error>>
     Ok(out.split_whitespace().next().unwrap().to_owned())
 }
 
-pub fn ensure_permissions(host: &mut dyn Host, path: &str, current: &Option<Permissions>, desired: &PartialPermissions) -> task::Result {
+pub fn ensure_permissions(
+    host: &mut dyn Host,
+    path: &str,
+    current: &Option<Permissions>,
+    desired: &PartialPermissions,
+) -> task::Result {
     let mut outcome = Outcome::Unchanged;
 
     if let Some(mode) = desired.mode {
