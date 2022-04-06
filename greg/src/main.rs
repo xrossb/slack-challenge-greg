@@ -1,8 +1,9 @@
 mod host;
 mod task;
+mod tasks;
 
 use host::{Host, HostSpec};
-use task::{Outcome, Task};
+use task::{Outcome, Presence, Task};
 
 fn main() {
     println!("Hello, world!");

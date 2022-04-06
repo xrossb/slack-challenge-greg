@@ -169,7 +169,7 @@ Copy a file from your local machine.
 Create, delete or customise the permissions of a file.
 
 ```yaml
-- kind: copy
+- kind: file
   args:
     # Required.
     # File path on the target system.
