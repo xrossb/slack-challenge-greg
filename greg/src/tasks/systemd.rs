@@ -83,10 +83,6 @@ impl Systemd {
 }
 
 impl Task for Systemd {
-    fn kind() -> &'static str {
-        "systemd"
-    }
-
     fn apply(&self, host: &mut dyn Host) -> task::Result {
         match self.state {
             ServiceState::Started => self.ensure_started(host),

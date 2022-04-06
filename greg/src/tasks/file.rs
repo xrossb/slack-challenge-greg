@@ -46,10 +46,6 @@ impl File {
 }
 
 impl Task for File {
-    fn kind() -> &'static str {
-        "file"
-    }
-
     fn apply(&self, host: &mut dyn Host) -> task::Result {
         let current = match file::exists(host, &self.path)? {
             true => Some(file::stat(host, &self.path)?),

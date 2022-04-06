@@ -25,10 +25,6 @@ impl Copy {
 }
 
 impl Task for Copy {
-    fn kind() -> &'static str {
-        "copy"
-    }
-
     fn apply(&self, host: &mut dyn Host) -> task::Result {
         let mut outcome = Outcome::Unchanged;
 

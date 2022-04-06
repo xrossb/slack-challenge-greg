@@ -66,10 +66,6 @@ impl Apt {
 }
 
 impl Task for Apt {
-    fn kind() -> &'static str {
-        "apt"
-    }
-
     fn apply(&self, host: &mut dyn Host) -> task::Result {
         match self.state {
             Presence::Present => self.ensure_present(host),
