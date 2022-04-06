@@ -11,11 +11,7 @@ pub fn load(path: impl AsRef<Path>) -> Result<HostsFile, Box<dyn Error>> {
     Ok(tasks)
 }
 
-#[derive(Debug, Deserialize)]
-pub struct HostsFile {
-    #[serde(flatten)]
-    hosts: Vec<HostSpec>,
-}
+pub type HostsFile = Vec<HostSpec>;
 
 #[derive(Debug, Deserialize)]
 pub struct HostSpec {
