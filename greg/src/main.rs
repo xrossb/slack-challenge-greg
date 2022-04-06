@@ -22,7 +22,11 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     let tasks_path = &args[1];
     let tasks_file = tasks_file::load(tasks_path)
-        .map_err(|err| format!("failed to load {}: {}", tasks_path, err))?;
+        .map_err(|err| format!("failed to load tasks {}: {}", tasks_path, err))?;
+
+    let hosts_path = &args[2];
+    let hosts_file = hosts_file::load(hosts_path)
+        .map_err(|err| format!("failed to load hosts {}: {}", hosts_path, err))?;
 
     Ok(())
 }
