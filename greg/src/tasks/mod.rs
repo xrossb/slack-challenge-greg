@@ -3,5 +3,5 @@ mod copy;
 mod file;
 
 pub use apt::Apt;
-pub use copy::{Copy, CopyArgs};
-pub use file::{File, FileArgs};
+pub use copy::Copy;
+pub use file::File;

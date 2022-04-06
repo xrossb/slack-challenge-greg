@@ -12,6 +12,11 @@ pub struct File {
 }
 
 impl File {
+    pub fn new(path: String, state: Presence, perms: PartialPermissions) -> Self {
+        let path = escape(Cow::from(path)).into_owned();
+        Self { path, state, perms }
+    }
+
     fn ensure_present(&self, host: &mut dyn Host, current: &Option<Permissions>) -> task::Result {
         let mut outcome = Outcome::Unchanged;
 
@@ -56,24 +61,4 @@ impl Task for File {
             Presence::Absent => self.ensure_absent(host, &current),
         }
     }
-}
-
-impl From<FileArgs> for File {
-    fn from(args: FileArgs) -> Self {
-        let perms = PartialPermissions::escaped(args.owner, args.group, args.mode);
-
-        Self {
-            path: escape(Cow::from(args.path)).into_owned(),
-            state: args.state.unwrap_or(Presence::Present),
-            perms,
-        }
-    }
-}
-
-pub struct FileArgs {
-    path: String,
-    state: Option<Presence>,
-    owner: Option<String>,
-    group: Option<String>,
-    mode: Option<i32>,
 }

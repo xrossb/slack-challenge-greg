@@ -15,6 +15,15 @@ pub struct Copy {
     perms: PartialPermissions,
 }
 
+impl Copy {
+    pub fn new(dest: String, src: String, perms: PartialPermissions) -> Self {
+        let dest = escape(Cow::from(dest)).into_owned();
+        let src = PathBuf::from(src);
+
+        Self { dest, src, perms }
+    }
+}
+
 impl Task for Copy {
     fn kind() -> &'static str {
         "copy"
@@ -60,24 +69,4 @@ impl Task for Copy {
 
         Ok(outcome)
     }
-}
-
-impl From<CopyArgs> for Copy {
-    fn from(args: CopyArgs) -> Self {
-        let perms = PartialPermissions::escaped(args.owner, args.group, args.mode);
-
-        Self {
-            dest: escape(Cow::from(args.dest)).into_owned(),
-            src: PathBuf::from(args.src),
-            perms,
-        }
-    }
-}
-
-pub struct CopyArgs {
-    dest: String,
-    src: String,
-    owner: Option<String>,
-    group: Option<String>,
-    mode: Option<i32>,
 }
