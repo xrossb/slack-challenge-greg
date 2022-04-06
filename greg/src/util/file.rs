@@ -1,7 +1,11 @@
+use std::borrow::Cow;
 use std::error::Error;
 use std::str::FromStr;
 
+use shell_escape::unix::escape;
+
 use crate::host::Host;
+use crate::task::{self, Outcome};
 use crate::util::error;
 
 const STAT_FORMAT: &str = r#"--printf="%U\n%G\n%a""#;
@@ -27,6 +31,25 @@ impl FromStr for Permissions {
         let mode = parts[2].parse()?;
 
         Ok(Self { owner, group, mode })
+    }
+}
+
+pub struct PartialPermissions {
+    pub owner: Option<String>,
+    pub group: Option<String>,
+    pub mode: Option<i32>,
+}
+
+impl PartialPermissions {
+    pub fn new(owner: Option<String>, group: Option<String>, mode: Option<i32>) -> Self {
+        Self {owner, group, mode}
+    }
+
+    pub fn escaped(owner: Option<String>, group: Option<String>, mode: Option<i32>) -> Self {
+        let owner = owner.map(|owner| escape(Cow::from(owner)).into_owned());
+        let group = group.map(|group| escape(Cow::from(group)).into_owned());
+
+        Self::new(owner, group, mode)
     }
 }
 
@@ -101,4 +124,54 @@ pub fn rm(host: &mut dyn Host, path: &str) -> Result<(), Box<dyn Error>> {
     }
 
     Ok(())
+}
+
+pub fn md5sum(host: &mut dyn Host, path: &str) -> Result<String, Box<dyn Error>> {
+    let command = format!("md5sum --binary {}", path);
+    let (rc, out, err) = host.exec(&command)?;
+
+    if rc != 0 {
+        return Err(error::command("md5sum", rc, err));
+    }
+
+    Ok(out.split_whitespace().next().unwrap().to_owned())
+}
+
+pub fn ensure_permissions(host: &mut dyn Host, path: &str, current: &Option<Permissions>, desired: &PartialPermissions) -> task::Result {
+    let mut outcome = Outcome::Unchanged;
+
+    if let Some(mode) = desired.mode {
+        if current
+            .as_ref()
+            .map(|perms| perms.mode != mode)
+            .unwrap_or(true)
+        {
+            chmod(host, mode, path)?;
+            outcome = Outcome::Changed;
+        }
+    }
+
+    if let Some(owner) = &desired.owner {
+        if current
+            .as_ref()
+            .map(|perms| perms.owner != *owner)
+            .unwrap_or(true)
+        {
+            chown(host, owner, path)?;
+            outcome = Outcome::Changed;
+        }
+    }
+
+    if let Some(group) = &desired.group {
+        if current
+            .as_ref()
+            .map(|perms| perms.group != *group)
+            .unwrap_or(true)
+        {
+            chgrp(host, group, path)?;
+            outcome = Outcome::Changed;
+        }
+    }
+
+    Ok(outcome)
 }
