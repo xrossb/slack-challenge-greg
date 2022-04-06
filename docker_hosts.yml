@@ -2,10 +2,10 @@
 - name: docker1
   host: localhost
   port: 2022
-  username: ubuntu
+  username: root
   password: secret
 - name: docker2
   host: localhost
   port: 2023
-  username: ubuntu
+  username: root
   password: secret
