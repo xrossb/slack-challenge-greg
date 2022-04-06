@@ -1,4 +1,5 @@
 mod host;
+mod hosts_file;
 mod task;
 mod tasks;
 mod tasks_file;
@@ -8,7 +9,7 @@ use std::env;
 use std::error::Error;
 use std::process::exit;
 
-use host::{Host, HostSpec};
+use host::{Host};
 use task::{Outcome, Presence, Task};
 
 fn main() -> Result<(), Box<dyn Error>> {
