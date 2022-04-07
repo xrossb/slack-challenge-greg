@@ -2,6 +2,9 @@ use std::error::Error;
 
 use crate::Host;
 
+pub mod file;
+pub mod kind;
+
 pub type Result = std::result::Result<Outcome, Box<dyn Error>>;
 
 pub trait Task {
