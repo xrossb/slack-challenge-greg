@@ -12,7 +12,7 @@ mod sequence;
 pub use outcome::Outcome;
 pub use presence::Presence;
 pub use registry::TaskRegistry;
-pub use sequence::SequencedTask;
+pub use sequence::{SequencedTask, TaskSequence};
 
 pub type Result = std::result::Result<Outcome, Box<dyn Error>>;
 

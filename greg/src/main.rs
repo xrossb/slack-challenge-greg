@@ -7,7 +7,7 @@ use std::error::Error;
 use std::process::exit;
 
 use host::Host;
-use task::{kind, Outcome, Presence, Task, TaskRegistry};
+use task::{kind, Outcome, Presence, Task, TaskRegistry, TaskSequence};
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<_> = env::args().collect();
@@ -26,6 +26,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     let tasks_path = &args[1];
     let tasks_file = task::file::load(tasks_path)
         .map_err(|err| format!("failed to load tasks {}: {}", tasks_path, err))?;
+
+    let sequence = TaskSequence::from_spec(tasks_file, &registry)?;
 
     let hosts_path = &args[2];
     let hosts_file = host::file::load(hosts_path)
