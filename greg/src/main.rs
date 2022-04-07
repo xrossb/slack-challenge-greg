@@ -2,11 +2,12 @@ mod host;
 mod task;
 mod util;
 
-use std::{env, fs};
 use std::error::Error;
+use std::path::Path;
 use std::process::exit;
+use std::{env, fs};
 
-use host::{Host, ssh2::SSH2Host, NamedHost};
+use host::{ssh2::SSH2Host, Host, NamedHost};
 use task::{kind, Outcome, Presence, Task, TaskRegistry, TaskSequence};
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -17,30 +18,50 @@ fn main() -> Result<(), Box<dyn Error>> {
         exit(2);
     }
 
-    let mut registry = TaskRegistry::new();
-    registry.register("apt".into(), kind::Apt::from_yaml);
-    registry.register("copy".into(), kind::Copy::from_yaml);
-    registry.register("file".into(), kind::File::from_yaml);
-    registry.register("systemd".into(), kind::Systemd::from_yaml);
-
     let tasks_path = &args[1];
-    let tasks_file = task::file::load(tasks_path)
-        .map_err(|err| format!("failed to load tasks {}: {}", tasks_path, err))?;
-
-    let sequence = TaskSequence::from_spec(tasks_file, &registry)?;
-
     let hosts_path = &args[2];
-    let hosts_file = host::file::load(hosts_path)
-        .map_err(|err| format!("failed to load hosts {}: {}", hosts_path, err))?;
+
+    let registry = make_registry();
+    let task_sequence = make_task_sequence(tasks_path, &registry)?;
+    let mut hosts = make_hosts(hosts_path)?;
 
     let mut tasks_file_dir = fs::canonicalize(tasks_path)?;
     tasks_file_dir.pop();
     env::set_current_dir(tasks_file_dir)?;
 
-    let hosts: Result<Vec<NamedHost>, _> = hosts_file.into_iter().map(SSH2Host::from_spec).collect();
-    let mut hosts = hosts?;
-
-    sequence.apply_all(&mut hosts)?;
+    task_sequence.apply_all(&mut hosts)?;
 
     Ok(())
+}
+
+fn make_registry() -> TaskRegistry {
+    let mut registry = TaskRegistry::new();
+
+    registry.register("apt".into(), kind::Apt::from_yaml);
+    registry.register("copy".into(), kind::Copy::from_yaml);
+    registry.register("file".into(), kind::File::from_yaml);
+    registry.register("systemd".into(), kind::Systemd::from_yaml);
+
+    registry
+}
+
+fn make_task_sequence(
+    tasks_path: impl AsRef<Path>,
+    registry: &TaskRegistry,
+) -> Result<TaskSequence, Box<dyn Error>> {
+    let tasks_path = tasks_path.as_ref();
+
+    let tasks_file = task::file::load(tasks_path)
+        .map_err(|err| format!("failed to load tasks {}: {}", tasks_path.display(), err))?;
+
+    TaskSequence::from_spec(tasks_file, registry)
+}
+
+fn make_hosts(hosts_path: impl AsRef<Path>) -> Result<Vec<NamedHost>, Box<dyn Error>> {
+    let hosts_path = hosts_path.as_ref();
+
+    let hosts_file = host::file::load(hosts_path)
+        .map_err(|err| format!("failed to load hosts {}: {}", hosts_path.display(), err))?;
+
+    hosts_file.into_iter().map(SSH2Host::from_spec).collect()
 }
