@@ -6,7 +6,7 @@ use std::env;
 use std::error::Error;
 use std::process::exit;
 
-use host::Host;
+use host::{Host, ssh2::SSH2Host, NamedHost};
 use task::{kind, Outcome, Presence, Task, TaskRegistry, TaskSequence};
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -32,6 +32,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     let hosts_path = &args[2];
     let hosts_file = host::file::load(hosts_path)
         .map_err(|err| format!("failed to load hosts {}: {}", hosts_path, err))?;
+
+    let hosts: Result<Vec<NamedHost>, _> = hosts_file.into_iter().map(SSH2Host::from_spec).collect();
+    let mut hosts = hosts?;
+
+    sequence.apply_all(&mut hosts)?;
 
     Ok(())
 }
