@@ -49,7 +49,7 @@ pub fn exists(host: &mut dyn Host, path: &str) -> Result<bool, Box<dyn Error>> {
 }
 
 pub fn stat(host: &mut dyn Host, path: &str) -> Result<Permissions, Box<dyn Error>> {
-    let command = format!("stat {STAT_FORMAT} {}", path);
+    let command = format!("stat {} {}", STAT_FORMAT, path);
     let (rc, out, err) = host.exec(&command)?;
 
     if rc != 0 {
