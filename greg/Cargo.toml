@@ -11,3 +11,5 @@ md5 = "0.7.0"
 regex = "1.5.5"
 serde = { version = "1.0.136", features = ["derive"] }
 serde_yaml = "0.8.23"
+ssh2 = "0.9.3"
+whoami = "1.2.1"

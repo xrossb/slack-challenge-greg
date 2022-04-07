@@ -11,13 +11,14 @@ use crate::util::file::{self, PartialPermissions};
 
 #[derive(Debug)]
 pub struct Copy {
-    dest: String,
+    dest: PathBuf,
     src: PathBuf,
     perms: PartialPermissions,
 }
 
 impl Copy {
     pub fn new(dest: String, src: String, perms: PartialPermissions) -> Self {
+        let dest = PathBuf::from(dest);
         let src = PathBuf::from(src);
 
         Self { dest, src, perms }
@@ -35,11 +36,10 @@ impl Task for Copy {
     fn apply(&self, host: &mut dyn Host) -> task::Result {
         let mut outcome = Outcome::Unchanged;
 
-        let current = match file::exists(host, &self.dest)? {
-            true => Some((
-                file::md5sum(host, &self.dest)?,
-                file::stat(host, &self.dest)?,
-            )),
+        let dest = self.dest.to_str().unwrap();
+
+        let current = match file::exists(host, dest)? {
+            true => Some((file::md5sum(host, dest)?, file::stat(host, dest)?)),
             false => None,
         };
 
@@ -62,7 +62,7 @@ impl Task for Copy {
 
         outcome = match file::ensure_permissions(
             host,
-            &self.dest,
+            dest,
             &current.map(|(_, perms)| perms),
             &self.perms,
         )? {

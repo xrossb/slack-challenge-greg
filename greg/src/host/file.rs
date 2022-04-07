@@ -15,9 +15,9 @@ pub type HostsFile = Vec<HostSpec>;
 
 #[derive(Debug, Deserialize)]
 pub struct HostSpec {
-    name: Option<String>,
-    host: String,
-    port: Option<u16>,
-    username: Option<String>,
-    password: Option<String>,
+    pub name: Option<String>,
+    pub host: String,
+    pub port: Option<u16>,
+    pub username: Option<String>,
+    pub password: Option<String>,
 }
