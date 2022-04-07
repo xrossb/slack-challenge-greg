@@ -43,3 +43,15 @@ curl -sv "http://localhost:8081"
 # Tear down the containers.
 docker-compose down
 ```
+
+## Room for improvement
+
+In the interest of submitting this on-time, some things had to be sacrificed.
+These are the things I would have liked to have included:
+
+* Automated tests.
+    * Very possible, all tasks are unit-testable with the current implementation.
+* CI w/ GitHub Actions.
+* Custom structured error types, using `thiserror`.
+* Parallel execution of tasks.
+* **Async.**
