@@ -30,6 +30,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     registry.register("apt".into(), kind::Apt::from_yaml);
     registry.register("copy".into(), kind::Copy::from_yaml);
     registry.register("file".into(), kind::File::from_yaml);
+    registry.register("systemd".into(), kind::Systemd::from_yaml);
 
     Ok(())
 }

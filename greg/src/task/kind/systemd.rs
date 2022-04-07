@@ -2,6 +2,7 @@ use std::borrow::Cow;
 use std::error::Error;
 use std::str::FromStr;
 
+use serde::Deserialize;
 use shell_escape::unix::escape;
 
 use crate::host::Host;
@@ -17,6 +18,13 @@ impl Systemd {
     pub fn new(unit: String, state: ServiceState) -> Self {
         let unit = escape(Cow::from(unit)).into_owned();
         Self { unit, state }
+    }
+
+    pub fn from_yaml(yaml: serde_yaml::Value) -> Result<Box<dyn Task>, Box<dyn Error>> {
+        let args: SystemdArgs = serde_yaml::from_value(yaml)?;
+        let task = Self::new(args.unit, args.state);
+
+        Ok(Box::new(task))
     }
 
     fn ensure_started(&self, host: &mut dyn Host) -> task::Result {
@@ -92,7 +100,8 @@ impl Task for Systemd {
     }
 }
 
-#[derive(PartialEq, Eq)]
+#[derive(PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum ServiceState {
     Started,
     Stopped,
@@ -124,4 +133,10 @@ impl FromStr for ServiceState {
             unknown => Err(format!("unknown service state: {}", unknown).into()),
         }
     }
+}
+
+#[derive(Deserialize)]
+struct SystemdArgs {
+    unit: String,
+    state: ServiceState,
 }
