@@ -4,7 +4,7 @@ Edward Allen (hi@eallen.me), 2022
 
 This project contains the source for a tool called `greg`.
 
-* Example configuration is implemented in `hosts.yml` and `tasks.yml`.
+* Required configuration is implemented in `hosts.yml` and `tasks.yml`.
 * `./files` contains the PHP application.
 
 ## Quick Start
@@ -23,7 +23,7 @@ This project contains the source for a tool called `greg`.
     greg tasks.yml hosts.yml
     ```
 
-See the [`greg` documentation](greg/README.md) for more usage info.
+See the [`greg` documentation](greg/README.md) for more info.
 
 ### Testing locally (with Docker)
 
