@@ -2,7 +2,7 @@ mod host;
 mod task;
 mod util;
 
-use std::{env, path::PathBuf};
+use std::{env, fs};
 use std::error::Error;
 use std::process::exit;
 
@@ -33,9 +33,9 @@ fn main() -> Result<(), Box<dyn Error>> {
     let hosts_file = host::file::load(hosts_path)
         .map_err(|err| format!("failed to load hosts {}: {}", hosts_path, err))?;
 
-    let mut tasks_file_dir = PathBuf::from(tasks_path);
+    let mut tasks_file_dir = fs::canonicalize(tasks_path)?;
     tasks_file_dir.pop();
-    std::env::set_current_dir(tasks_file_dir)?;
+    env::set_current_dir(tasks_file_dir)?;
 
     let hosts: Result<Vec<NamedHost>, _> = hosts_file.into_iter().map(SSH2Host::from_spec).collect();
     let mut hosts = hosts?;
