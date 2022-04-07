@@ -36,6 +36,10 @@ docker-compose up -d --build
 # Run the task sequence against the containers.
 greg tasks.yml docker_hosts.yml
 
+# Verify that everything is working as intended.
+curl -sv "http://localhost:8080"
+curl -sv "http://localhost:8081"
+
 # Tear down the containers.
 docker-compose down
 ```
