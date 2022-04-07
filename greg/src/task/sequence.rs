@@ -56,9 +56,10 @@ impl TaskSequence {
     }
 
     fn run_task(&self, task: &SequencedTask, host: &mut NamedHost) -> Result<(), Box<dyn Error>> {
-        println!("run: \"{}\" @ \"{}\"", task.name, host.name);
+        print!("run: \"{}\" @ \"{}\"... ", task.name, host.name);
 
         let outcome = task.apply(host)?;
+        println!("{}", outcome);
 
         if outcome == Outcome::Changed {
             for trigger in task.triggers.iter() {
