@@ -1,0 +1,99 @@
+use std::collections::HashMap;
+use std::error::Error;
+
+use crate::host::{Host, NamedHost};
+
+use super::file::TasksFile;
+use super::{Outcome, Task, TaskRegistry};
+
+#[derive(Debug)]
+pub struct TaskSequence {
+    tasks: Vec<SequencedTask>,
+    events: HashMap<String, SequencedTask>,
+}
+
+impl TaskSequence {
+    pub fn new() -> Self {
+        Self {
+            tasks: vec![],
+            events: HashMap::new(),
+        }
+    }
+
+    pub fn from_spec(spec: TasksFile, registry: &TaskRegistry) -> Result<Self, Box<dyn Error>> {
+        let mut sequence = Self::new();
+
+        for task_spec in spec.tasks {
+            let task = registry.create_task(task_spec)?;
+            sequence.append_task(task);
+        }
+
+        for event_spec in spec.events.unwrap_or(vec![]) {
+            let task = registry.create_task(event_spec)?;
+            sequence.register_event(task);
+        }
+
+        Ok(sequence)
+    }
+
+    pub fn append_task(&mut self, task: SequencedTask) {
+        self.tasks.push(task);
+    }
+
+    pub fn register_event(&mut self, task: SequencedTask) {
+        let key = task.name.clone();
+        self.events.insert(key, task);
+    }
+
+    pub fn apply_all(&self, hosts: &mut Vec<NamedHost>) -> Result<(), Box<dyn Error>> {
+        for task in self.tasks.iter() {
+            for host in hosts.iter_mut() {
+                self.run_task(task, host)?;
+            }
+        }
+
+        Ok(())
+    }
+
+    fn run_task(&self, task: &SequencedTask, host: &mut NamedHost) -> Result<(), Box<dyn Error>> {
+        println!("run: \"{}\" @ \"{}\"", task.name, host.name);
+
+        let outcome = task.apply(host)?;
+
+        if outcome == Outcome::Changed {
+            for trigger in task.triggers.iter() {
+                if let Some(event) = self.events.get(trigger) {
+                    print!("triggered: ");
+                    self.run_task(event, host)?;
+                } else {
+                    println!("warn: no event \"{}\"", trigger);
+                }
+            }
+        }
+
+        Ok(())
+    }
+}
+
+#[derive(Debug)]
+pub struct SequencedTask {
+    pub name: String,
+    pub triggers: Vec<String>,
+    task: Box<dyn Task>,
+}
+
+impl SequencedTask {
+    pub fn new(name: String, triggers: Vec<String>, task: Box<dyn Task>) -> Self {
+        Self {
+            name,
+            triggers,
+            task,
+        }
+    }
+}
+
+impl Task for SequencedTask {
+    fn apply(&self, host: &mut dyn Host) -> super::Result {
+        self.task.apply(host)
+    }
+}
