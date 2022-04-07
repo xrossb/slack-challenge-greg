@@ -29,6 +29,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut registry = TaskRegistry::new();
     registry.register("apt".into(), kind::Apt::from_yaml);
     registry.register("copy".into(), kind::Copy::from_yaml);
+    registry.register("file".into(), kind::File::from_yaml);
 
     Ok(())
 }

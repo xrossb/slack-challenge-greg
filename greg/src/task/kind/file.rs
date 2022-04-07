@@ -1,5 +1,7 @@
 use std::borrow::Cow;
+use std::error::Error;
 
+use serde::Deserialize;
 use shell_escape::unix::escape;
 
 use crate::util::file::{self, PartialPermissions, Permissions};
@@ -15,6 +17,14 @@ impl File {
     pub fn new(path: String, state: Presence, perms: PartialPermissions) -> Self {
         let path = escape(Cow::from(path)).into_owned();
         Self { path, state, perms }
+    }
+
+    pub fn from_yaml(yaml: serde_yaml::Value) -> Result<Box<dyn Task>, Box<dyn Error>> {
+        let args: FileArgs = serde_yaml::from_value(yaml)?;
+        let state = args.state.unwrap_or(Presence::Present);
+        let task = Self::new(args.path, state, args.perms);
+
+        Ok(Box::new(task))
     }
 
     fn ensure_present(&self, host: &mut dyn Host, current: &Option<Permissions>) -> task::Result {
@@ -57,4 +67,12 @@ impl Task for File {
             Presence::Absent => self.ensure_absent(host, &current),
         }
     }
+}
+
+#[derive(Deserialize)]
+struct FileArgs {
+    path: String,
+    state: Option<Presence>,
+    #[serde(flatten)]
+    perms: PartialPermissions,
 }
