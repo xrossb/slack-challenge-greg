@@ -28,7 +28,7 @@ impl TaskSequence {
             sequence.append_task(task);
         }
 
-        for event_spec in spec.events.unwrap_or(vec![]) {
+        for event_spec in spec.events.unwrap_or_default() {
             let task = registry.create_task(event_spec)?;
             sequence.register_event(task);
         }

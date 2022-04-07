@@ -29,7 +29,7 @@ impl SSH2Host {
         sess.set_tcp_stream(conn);
         sess.handshake()?;
 
-        let username = spec.username.unwrap_or(whoami::username());
+        let username = spec.username.unwrap_or_else(whoami::username);
 
         match spec.password {
             Some(password) => sess.userauth_password(&username, &password)?,

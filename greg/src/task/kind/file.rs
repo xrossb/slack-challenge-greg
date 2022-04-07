@@ -33,7 +33,7 @@ impl File {
             outcome = Outcome::Changed;
         }
 
-        outcome = match remote_file::ensure_permissions(host, &self.path, &current, &self.perms)? {
+        outcome = match remote_file::ensure_permissions(host, &self.path, current, &self.perms)? {
             Outcome::Changed => Outcome::Changed,
             _ => outcome,
         };
