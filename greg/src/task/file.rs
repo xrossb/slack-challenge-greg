@@ -13,16 +13,16 @@ pub fn load(path: impl AsRef<Path>) -> Result<TasksFile, Box<dyn Error>> {
 
 #[derive(Debug, Deserialize)]
 pub struct TasksFile {
-    tasks: Vec<TaskSpec>,
-    events: Option<Vec<TaskSpec>>,
+    pub tasks: Vec<TaskSpec>,
+    pub events: Option<Vec<TaskSpec>>,
 }
 
 #[derive(Debug, Deserialize)]
 pub struct TaskSpec {
-    name: String,
-    trigger: Option<TriggerSpec>,
-    kind: String,
-    args: serde_yaml::Mapping,
+    pub name: String,
+    pub trigger: Option<TriggerSpec>,
+    pub kind: String,
+    pub args: serde_yaml::Mapping,
 }
 
 #[derive(Debug, Deserialize)]
