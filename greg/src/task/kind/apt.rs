@@ -1,6 +1,8 @@
 use std::borrow::Cow;
+use std::error::Error;
 
 use regex::Regex;
+use serde::Deserialize;
 use shell_escape::unix::escape;
 
 use crate::host::Host;
@@ -24,6 +26,22 @@ impl Apt {
             .collect();
 
         Self { packages, state }
+    }
+
+    pub fn from_yaml(yaml: serde_yaml::Value) -> Result<Box<dyn Task>, Box<dyn Error>> {
+        use AptArgsPackage::*;
+
+        let args: AptArgs = serde_yaml::from_value(yaml)?;
+
+        let packages = match args.package {
+            Single(package) => vec![package],
+            Multiple(packages) => packages,
+        };
+
+        let state = args.state.unwrap_or(Presence::Present);
+        let task = Self::new(packages, state);
+
+        Ok(Box::new(task))
     }
 
     fn ensure_present(&self, host: &mut dyn Host) -> task::Result {
@@ -72,4 +90,17 @@ impl Task for Apt {
             Presence::Absent => self.ensure_absent(host),
         }
     }
+}
+
+#[derive(Deserialize)]
+struct AptArgs {
+    package: AptArgsPackage,
+    state: Option<Presence>,
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum AptArgsPackage {
+    Single(String),
+    Multiple(Vec<String>),
 }

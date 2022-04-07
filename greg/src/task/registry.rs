@@ -4,7 +4,7 @@ use std::error::Error;
 use super::file::{TaskSpec, TriggerSpec};
 use super::{SequencedTask, Task};
 
-pub type TaskFactory = fn(serde_yaml::Mapping) -> Result<Box<dyn Task>, Box<dyn Error>>;
+pub type TaskFactory = fn(serde_yaml::Value) -> Result<Box<dyn Task>, Box<dyn Error>>;
 
 pub struct TaskRegistry {
     map: HashMap<String, TaskFactory>,
@@ -23,7 +23,7 @@ impl TaskRegistry {
 
     pub fn create_task(&self, spec: TaskSpec) -> Result<SequencedTask, Box<dyn Error>> {
         let inner_task = match self.map.get(&spec.kind) {
-            Some(factory) => factory(spec.args)?,
+            Some(factory) => factory(spec.args.into())?,
             None => return Err(format!("unknown task kind {}", spec.kind).into()),
         };
 
