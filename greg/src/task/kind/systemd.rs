@@ -1,9 +1,7 @@
-use std::borrow::Cow;
 use std::error::Error;
 use std::str::FromStr;
 
 use serde::Deserialize;
-use shell_escape::unix::escape;
 
 use crate::host::Host;
 use crate::task::{self, Outcome, Task};
@@ -17,7 +15,6 @@ pub struct Systemd {
 
 impl Systemd {
     pub fn new(unit: String, state: ServiceState) -> Self {
-        let unit = escape(Cow::from(unit)).into_owned();
         Self { unit, state }
     }
 

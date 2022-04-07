@@ -1,11 +1,9 @@
-use std::borrow::Cow;
 use std::error::Error;
 use std::fs::File;
 use std::io::Read;
 use std::path::PathBuf;
 
 use serde::Deserialize;
-use shell_escape::unix::escape;
 
 use crate::host::Host;
 use crate::task::{self, Outcome, Task};
@@ -20,7 +18,6 @@ pub struct Copy {
 
 impl Copy {
     pub fn new(dest: String, src: String, perms: PartialPermissions) -> Self {
-        let dest = escape(Cow::from(dest)).into_owned();
         let src = PathBuf::from(src);
 
         Self { dest, src, perms }

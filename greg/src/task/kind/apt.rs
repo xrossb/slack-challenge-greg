@@ -1,9 +1,7 @@
-use std::borrow::Cow;
 use std::error::Error;
 
 use regex::Regex;
 use serde::Deserialize;
-use shell_escape::unix::escape;
 
 use crate::host::Host;
 use crate::task::{self, Outcome, Presence, Task};
@@ -21,11 +19,6 @@ pub struct Apt {
 
 impl Apt {
     pub fn new(packages: Vec<String>, state: Presence) -> Self {
-        let packages = packages
-            .into_iter()
-            .map(|package| escape(Cow::from(package)).into_owned())
-            .collect();
-
         Self { packages, state }
     }
 

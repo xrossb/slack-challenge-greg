@@ -1,9 +1,7 @@
-use std::borrow::Cow;
 use std::error::Error;
 use std::str::FromStr;
 
 use serde::Deserialize;
-use shell_escape::unix::escape;
 
 use crate::host::Host;
 use crate::task::{self, Outcome};
@@ -41,19 +39,6 @@ pub struct PartialPermissions {
     pub owner: Option<String>,
     pub group: Option<String>,
     pub mode: Option<i32>,
-}
-
-impl PartialPermissions {
-    pub fn new(owner: Option<String>, group: Option<String>, mode: Option<i32>) -> Self {
-        Self { owner, group, mode }
-    }
-
-    pub fn escaped(owner: Option<String>, group: Option<String>, mode: Option<i32>) -> Self {
-        let owner = owner.map(|owner| escape(Cow::from(owner)).into_owned());
-        let group = group.map(|group| escape(Cow::from(group)).into_owned());
-
-        Self::new(owner, group, mode)
-    }
 }
 
 pub fn exists(host: &mut dyn Host, path: &str) -> Result<bool, Box<dyn Error>> {

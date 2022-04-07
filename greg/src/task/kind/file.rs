@@ -1,8 +1,6 @@
-use std::borrow::Cow;
 use std::error::Error;
 
 use serde::Deserialize;
-use shell_escape::unix::escape;
 
 use crate::util::file::{self, PartialPermissions, Permissions};
 use crate::{task, Host, Outcome, Presence, Task};
@@ -16,7 +14,6 @@ pub struct File {
 
 impl File {
     pub fn new(path: String, state: Presence, perms: PartialPermissions) -> Self {
-        let path = escape(Cow::from(path)).into_owned();
         Self { path, state, perms }
     }
 
