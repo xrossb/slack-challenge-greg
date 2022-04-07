@@ -71,7 +71,7 @@ impl Host for SSH2Host {
         let mut buf = Vec::new();
         let size = content.read_to_end(&mut buf)?;
 
-        let mut file = self.session.scp_send(dest, 644, size as u64, None)?;
+        let mut file = self.session.scp_send(dest, 0o644, size as u64, None)?;
         file.write_all(&buf)?;
         file.send_eof()?;
         file.wait_eof()?;
