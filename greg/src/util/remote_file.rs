@@ -1,3 +1,5 @@
+//! This module contains various helpers/commands for working with remote files.
+
 use std::error::Error;
 use std::str::FromStr;
 
@@ -7,8 +9,10 @@ use crate::host::Host;
 use crate::task::{self, Outcome};
 use crate::util::error;
 
+/// Format string to print the user, group and mode of a file.
 const STAT_FORMAT: &str = r#"--printf="%U\n%G\n%a""#;
 
+/// Full set of permissions for a file.
 #[derive(Debug)]
 pub struct Permissions {
     pub owner: String,
@@ -34,6 +38,7 @@ impl FromStr for Permissions {
     }
 }
 
+/// Set of permissions for a file, which can be partially filled.
 #[derive(Debug, Deserialize)]
 pub struct PartialPermissions {
     pub owner: Option<String>,

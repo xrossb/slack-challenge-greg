@@ -9,6 +9,7 @@ use crate::host::Host;
 use crate::task::{self, Outcome, Task};
 use crate::util::remote_file::{self, PartialPermissions};
 
+/// Copy a local file to a remote target.
 #[derive(Debug)]
 pub struct Copy {
     dest: PathBuf,
@@ -24,6 +25,7 @@ impl Copy {
         Self { dest, src, perms }
     }
 
+    /// Parses the configuration from args (yaml).
     pub fn from_yaml(yaml: serde_yaml::Value) -> Result<Box<dyn Task>, Box<dyn Error>> {
         let args: CopyArgs = serde_yaml::from_value(yaml)?;
         let task = Self::new(args.dest, args.src, args.perms);

@@ -25,6 +25,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     let task_sequence = make_task_sequence(tasks_path, &registry)?;
     let mut hosts = make_hosts(hosts_path)?;
 
+    // Move into the directory containing the tasks file.
+    //
+    // This is because the config references files relative to
+    // the location of the tasks file.
     let mut tasks_file_dir = fs::canonicalize(tasks_path)?;
     tasks_file_dir.pop();
     env::set_current_dir(tasks_file_dir)?;
@@ -34,6 +38,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+/// Create a registry which maps task "kinds" to factory methods for the specific tasks.
 fn make_registry() -> TaskRegistry {
     let mut registry = TaskRegistry::new();
 
@@ -45,6 +50,8 @@ fn make_registry() -> TaskRegistry {
     registry
 }
 
+/// Load the tasks file from disk and create a `TaskSequence` with the help of
+/// a `TaskRegistry` for instantiating the tasks.
 fn make_task_sequence(
     tasks_path: impl AsRef<Path>,
     registry: &TaskRegistry,
@@ -57,6 +64,8 @@ fn make_task_sequence(
     TaskSequence::from_spec(tasks_file, registry)
 }
 
+/// Load the hosts file from disk, establish a connection to each host,
+/// then return a collection containing the hosts.
 fn make_hosts(hosts_path: impl AsRef<Path>) -> Result<Vec<NamedHost>, Box<dyn Error>> {
     let hosts_path = hosts_path.as_ref();
 

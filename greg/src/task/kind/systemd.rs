@@ -1,5 +1,4 @@
 use std::error::Error;
-use std::str::FromStr;
 
 use serde::Deserialize;
 
@@ -7,6 +6,7 @@ use crate::host::Host;
 use crate::task::{self, Outcome, Task};
 use crate::util::error;
 
+/// Control a systemd unit.
 #[derive(Debug)]
 pub struct Systemd {
     unit: String,
@@ -18,6 +18,7 @@ impl Systemd {
         Self { unit, state }
     }
 
+    /// Parses the configuration from args (yaml).
     pub fn from_yaml(yaml: serde_yaml::Value) -> Result<Box<dyn Task>, Box<dyn Error>> {
         let args: SystemdArgs = serde_yaml::from_value(yaml)?;
         let task = Self::new(args.unit, args.state);
@@ -70,6 +71,7 @@ impl Systemd {
         Ok(Outcome::Changed)
     }
 
+    /// Attempts to parse out the current state of a systemd service.
     fn current_state(&self, host: &mut dyn Host) -> Result<ServiceState, Box<dyn Error>> {
         let command = format!("systemctl show {}", self.unit);
         let (rc, out, err) = host.exec(&command)?;
@@ -98,6 +100,12 @@ impl Task for Systemd {
     }
 }
 
+#[derive(Deserialize)]
+struct SystemdArgs {
+    unit: String,
+    state: ServiceState,
+}
+
 #[derive(Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ServiceState {
@@ -116,25 +124,4 @@ impl ServiceState {
             state => Err(format!("could not parse systemd unit state: {}", state).into()),
         }
     }
-}
-
-impl FromStr for ServiceState {
-    type Err = Box<dyn Error>;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        use ServiceState::*;
-
-        match s {
-            "started" => Ok(Started),
-            "stopped" => Ok(Stopped),
-            "restarted" => Ok(Restarted),
-            unknown => Err(format!("unknown service state: {}", unknown).into()),
-        }
-    }
-}
-
-#[derive(Deserialize)]
-struct SystemdArgs {
-    unit: String,
-    state: ServiceState,
 }

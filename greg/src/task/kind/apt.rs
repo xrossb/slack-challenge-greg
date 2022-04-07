@@ -11,6 +11,7 @@ lazy_static::lazy_static! {
     static ref APT_CHANGES: Regex = Regex::new(r"^(?P<upgraded>\d+) upgraded, (?P<installed>\d+) newly installed, (?P<removed>\d+) to remove and (?P<ignored>\d+) not upgraded.$").unwrap();
 }
 
+/// Install or remove an apt package.
 #[derive(Debug)]
 pub struct Apt {
     packages: Vec<String>,
@@ -22,6 +23,7 @@ impl Apt {
         Self { packages, state }
     }
 
+    /// Parses the configuration from args (yaml).
     pub fn from_yaml(yaml: serde_yaml::Value) -> Result<Box<dyn Task>, Box<dyn Error>> {
         use AptArgsPackage::*;
 
@@ -60,6 +62,7 @@ impl Apt {
         Self::determine_change(&out)
     }
 
+    /// Find the line with the changes, parse it, then determine the sum of changes.
     fn determine_change(apt_stdout: &str) -> task::Result {
         for line in apt_stdout.lines() {
             if let Some(captures) = APT_CHANGES.captures(line) {

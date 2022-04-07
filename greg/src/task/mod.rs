@@ -1,3 +1,5 @@
+//! This module contains implementations related to the `Task` abstraction.
+
 use std::error::Error;
 
 use crate::Host;
@@ -16,6 +18,10 @@ pub use sequence::{SequencedTask, TaskSequence};
 
 pub type Result = std::result::Result<Outcome, Box<dyn Error>>;
 
+/// The main abstraction for some desired state.
+///
+/// Apply a task to a host to achieve that state.
 pub trait Task: std::fmt::Debug {
+    /// Apply this task to the host, to achieve the desired state.
     fn apply(&self, host: &mut dyn Host) -> Result;
 }

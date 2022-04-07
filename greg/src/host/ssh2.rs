@@ -9,6 +9,7 @@ use ssh2::Session;
 use super::file::HostSpec;
 use super::{Host, NamedHost, DEFAULT_PORT};
 
+/// An implementation of `Host` using the ssh2 protocol.
 pub struct SSH2Host {
     session: Session,
 }
@@ -18,6 +19,9 @@ impl SSH2Host {
         Self { session }
     }
 
+    /// Parses the configuration from hosts file spec (yaml).
+    ///
+    /// Returns an active connection, ready to receive commands.
     pub fn from_spec(spec: HostSpec) -> Result<NamedHost, Box<dyn Error>> {
         let conn = TcpStream::connect(format!(
             "{}:{}",
@@ -31,6 +35,7 @@ impl SSH2Host {
 
         let username = spec.username.unwrap_or_else(whoami::username);
 
+        // Use agent auth if no password specified.
         match spec.password {
             Some(password) => sess.userauth_password(&username, &password)?,
             None => sess.userauth_agent(&username)?,
@@ -44,6 +49,7 @@ impl SSH2Host {
     }
 }
 
+// Custom `Debug` implementation required since `ssh2::Session` does not implement `Debug`.
 impl Debug for SSH2Host {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("SSH2Host").finish_non_exhaustive()

@@ -5,6 +5,9 @@ use serde::Deserialize;
 use crate::util::remote_file::{self, PartialPermissions, Permissions};
 use crate::{task, Host, Outcome, Presence, Task};
 
+/// Configure a file.
+///
+/// This module can ensure a file is present/absent, and has the correct permissions.
 #[derive(Debug)]
 pub struct File {
     path: String,
@@ -17,6 +20,7 @@ impl File {
         Self { path, state, perms }
     }
 
+    /// Parses the configuration from args (yaml).
     pub fn from_yaml(yaml: serde_yaml::Value) -> Result<Box<dyn Task>, Box<dyn Error>> {
         let args: FileArgs = serde_yaml::from_value(yaml)?;
         let state = args.state.unwrap_or(Presence::Present);

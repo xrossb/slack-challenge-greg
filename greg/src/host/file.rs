@@ -4,6 +4,7 @@ use std::path::Path;
 
 use serde::Deserialize;
 
+/// Load the spec from disk.
 pub fn load(path: impl AsRef<Path>) -> Result<HostsFile, Box<dyn Error>> {
     let file = File::open(path.as_ref())?;
     let tasks = serde_yaml::from_reader(file)?;

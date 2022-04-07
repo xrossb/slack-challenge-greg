@@ -1,3 +1,5 @@
+//! This module contains all of the different "kinds" of tasks.
+
 mod apt;
 mod copy;
 mod file;

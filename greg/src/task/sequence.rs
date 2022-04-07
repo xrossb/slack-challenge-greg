@@ -6,6 +6,10 @@ use crate::host::{Host, NamedHost};
 use super::file::TasksFile;
 use super::{Outcome, Task, TaskRegistry};
 
+/// Controls the execution of tasks against hosts.
+///
+/// * `tasks` are executed from first to last.
+/// * `events` are executed when triggered by a changing task.
 #[derive(Debug)]
 pub struct TaskSequence {
     tasks: Vec<SequencedTask>,
@@ -13,13 +17,9 @@ pub struct TaskSequence {
 }
 
 impl TaskSequence {
-    pub fn new() -> Self {
-        Self {
-            tasks: vec![],
-            events: HashMap::new(),
-        }
-    }
-
+    /// Constructs a `TaskSequence` from tasks config.
+    ///
+    /// Requires the registry to instantiate specific task types based on their spec.
     pub fn from_spec(spec: TasksFile, registry: &TaskRegistry) -> Result<Self, Box<dyn Error>> {
         let mut sequence = Self::new();
 
@@ -36,15 +36,6 @@ impl TaskSequence {
         Ok(sequence)
     }
 
-    pub fn append_task(&mut self, task: SequencedTask) {
-        self.tasks.push(task);
-    }
-
-    pub fn register_event(&mut self, task: SequencedTask) {
-        let key = task.name.clone();
-        self.events.insert(key, task);
-    }
-
     pub fn apply_all(&self, hosts: &mut Vec<NamedHost>) -> Result<(), Box<dyn Error>> {
         for task in self.tasks.iter() {
             for host in hosts.iter_mut() {
@@ -53,6 +44,22 @@ impl TaskSequence {
         }
 
         Ok(())
+    }
+
+    fn new() -> Self {
+        Self {
+            tasks: vec![],
+            events: HashMap::new(),
+        }
+    }
+
+    fn append_task(&mut self, task: SequencedTask) {
+        self.tasks.push(task);
+    }
+
+    fn register_event(&mut self, task: SequencedTask) {
+        let key = task.name.clone();
+        self.events.insert(key, task);
     }
 
     fn run_task(&self, task: &SequencedTask, host: &mut NamedHost) -> Result<(), Box<dyn Error>> {
@@ -76,6 +83,7 @@ impl TaskSequence {
     }
 }
 
+/// Used by `TaskSequence` to bind names and triggers to task implementations.
 #[derive(Debug)]
 pub struct SequencedTask {
     pub name: String,
