@@ -2,6 +2,7 @@ use std::borrow::Cow;
 use std::error::Error;
 use std::str::FromStr;
 
+use serde::Deserialize;
 use shell_escape::unix::escape;
 
 use crate::host::Host;
@@ -34,6 +35,7 @@ impl FromStr for Permissions {
     }
 }
 
+#[derive(Debug, Deserialize)]
 pub struct PartialPermissions {
     pub owner: Option<String>,
     pub group: Option<String>,

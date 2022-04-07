@@ -1,8 +1,10 @@
 use std::borrow::Cow;
+use std::error::Error;
 use std::fs::File;
 use std::io::Read;
 use std::path::PathBuf;
 
+use serde::Deserialize;
 use shell_escape::unix::escape;
 
 use crate::host::Host;
@@ -21,6 +23,13 @@ impl Copy {
         let src = PathBuf::from(src);
 
         Self { dest, src, perms }
+    }
+
+    pub fn from_yaml(yaml: serde_yaml::Value) -> Result<Box<dyn Task>, Box<dyn Error>> {
+        let args: CopyArgs = serde_yaml::from_value(yaml)?;
+        let task = Self::new(args.dest, args.src, args.perms);
+
+        Ok(Box::new(task))
     }
 }
 
@@ -65,4 +74,12 @@ impl Task for Copy {
 
         Ok(outcome)
     }
+}
+
+#[derive(Deserialize)]
+struct CopyArgs {
+    dest: String,
+    src: String,
+    #[serde(flatten)]
+    perms: PartialPermissions,
 }
