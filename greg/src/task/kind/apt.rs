@@ -65,8 +65,9 @@ impl Apt {
             if let Some(captures) = APT_CHANGES.captures(line) {
                 let installed: i32 = captures["installed"].parse()?;
                 let upgraded: i32 = captures["upgraded"].parse()?;
+                let removed: i32 = captures["removed"].parse()?;
 
-                return Ok(match installed + upgraded {
+                return Ok(match installed + upgraded + removed {
                     0 => Outcome::Unchanged,
                     _ => Outcome::Changed,
                 });
