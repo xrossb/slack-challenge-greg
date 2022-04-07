@@ -38,6 +38,8 @@ impl TaskSequence {
 
     pub fn apply_all(&self, hosts: &mut Vec<NamedHost>) -> Result<(), Box<dyn Error>> {
         for task in self.tasks.iter() {
+            println!("\ntask: {}", task.name);
+
             for host in hosts.iter_mut() {
                 self.run_task(task, host)?;
             }
@@ -63,18 +65,16 @@ impl TaskSequence {
     }
 
     fn run_task(&self, task: &SequencedTask, host: &mut NamedHost) -> Result<(), Box<dyn Error>> {
-        print!("run: \"{}\" @ \"{}\"... ", task.name, host.name);
-
         let outcome = task.apply(host)?;
-        println!("{}", outcome);
+        println!("{} {}", outcome, host.name);
 
         if outcome == Outcome::Changed {
             for trigger in task.triggers.iter() {
                 if let Some(event) = self.events.get(trigger) {
-                    print!("triggered: ");
+                    print!("trigger: {}: ", event.name);
                     self.run_task(event, host)?;
                 } else {
-                    println!("warn: no event \"{}\"", trigger);
+                    println!("warn: event \"{}\" not defined", trigger);
                 }
             }
         }
