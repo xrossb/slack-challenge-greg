@@ -2,7 +2,7 @@ use std::error::Error;
 
 use serde::Deserialize;
 
-use crate::util::file::{self, PartialPermissions, Permissions};
+use crate::util::remote_file::{self, PartialPermissions, Permissions};
 use crate::{task, Host, Outcome, Presence, Task};
 
 #[derive(Debug)]
@@ -29,11 +29,11 @@ impl File {
         let mut outcome = Outcome::Unchanged;
 
         if current.is_none() {
-            file::touch(host, &self.path)?;
+            remote_file::touch(host, &self.path)?;
             outcome = Outcome::Changed;
         }
 
-        outcome = match file::ensure_permissions(host, &self.path, &current, &self.perms)? {
+        outcome = match remote_file::ensure_permissions(host, &self.path, &current, &self.perms)? {
             Outcome::Changed => Outcome::Changed,
             _ => outcome,
         };
@@ -45,7 +45,7 @@ impl File {
         let mut outcome = Outcome::Unchanged;
 
         if current.is_some() {
-            file::rm(host, &self.path)?;
+            remote_file::rm(host, &self.path)?;
             outcome = Outcome::Changed;
         }
 
@@ -55,8 +55,8 @@ impl File {
 
 impl Task for File {
     fn apply(&self, host: &mut dyn Host) -> task::Result {
-        let current = match file::exists(host, &self.path)? {
-            true => Some(file::stat(host, &self.path)?),
+        let current = match remote_file::exists(host, &self.path)? {
+            true => Some(remote_file::stat(host, &self.path)?),
             false => None,
         };
 

@@ -7,7 +7,7 @@ use serde::Deserialize;
 
 use crate::host::Host;
 use crate::task::{self, Outcome, Task};
-use crate::util::file::{self, PartialPermissions};
+use crate::util::remote_file::{self, PartialPermissions};
 
 #[derive(Debug)]
 pub struct Copy {
@@ -38,8 +38,8 @@ impl Task for Copy {
 
         let dest = self.dest.to_str().unwrap();
 
-        let current = match file::exists(host, dest)? {
-            true => Some((file::md5sum(host, dest)?, file::stat(host, dest)?)),
+        let current = match remote_file::exists(host, dest)? {
+            true => Some((remote_file::md5sum(host, dest)?, remote_file::stat(host, dest)?)),
             false => None,
         };
 
@@ -60,7 +60,7 @@ impl Task for Copy {
             outcome = Outcome::Changed;
         }
 
-        outcome = match file::ensure_permissions(
+        outcome = match remote_file::ensure_permissions(
             host,
             dest,
             &current.map(|(_, perms)| perms),
