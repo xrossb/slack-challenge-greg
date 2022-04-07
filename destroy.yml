@@ -1,0 +1,13 @@
+---
+tasks:
+- name: Remove apache2 and php
+  kind: apt
+  args:
+    package: [apache2, php]
+    state: absent
+
+- name: Remove index.php
+  kind: file
+  args:
+    path: /var/www/html/index.php
+    state: absent
