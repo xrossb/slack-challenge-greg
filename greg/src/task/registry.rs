@@ -6,6 +6,7 @@ use super::{SequencedTask, Task};
 
 pub type TaskFactory = fn(serde_yaml::Value) -> Result<Box<dyn Task>, Box<dyn Error>>;
 
+#[derive(Debug)]
 pub struct TaskRegistry {
     map: HashMap<String, TaskFactory>,
 }

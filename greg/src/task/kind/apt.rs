@@ -13,6 +13,7 @@ lazy_static::lazy_static! {
     static ref APT_CHANGES: Regex = Regex::new(r"^(?P<upgraded>\d+) upgraded, (?P<installed>\d+) newly installed, (?P<removed>\d+) to remove and (?P<ignored>\d+) not upgraded.$").unwrap();
 }
 
+#[derive(Debug)]
 pub struct Apt {
     packages: Vec<String>,
     state: Presence,

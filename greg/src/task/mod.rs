@@ -14,10 +14,11 @@ pub use registry::TaskRegistry;
 
 pub type Result = std::result::Result<Outcome, Box<dyn Error>>;
 
-pub trait Task {
+pub trait Task: std::fmt::Debug {
     fn apply(&self, host: &mut dyn Host) -> Result;
 }
 
+#[derive(Debug)]
 pub struct SequencedTask {
     pub name: String,
     pub triggers: Vec<String>,

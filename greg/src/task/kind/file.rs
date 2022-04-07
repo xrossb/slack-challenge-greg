@@ -7,6 +7,7 @@ use shell_escape::unix::escape;
 use crate::util::file::{self, PartialPermissions, Permissions};
 use crate::{task, Host, Outcome, Presence, Task};
 
+#[derive(Debug)]
 pub struct File {
     path: String,
     state: Presence,

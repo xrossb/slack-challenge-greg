@@ -11,6 +11,7 @@ use crate::util::error;
 
 const STAT_FORMAT: &str = r#"--printf="%U\n%G\n%a""#;
 
+#[derive(Debug)]
 pub struct Permissions {
     pub owner: String,
     pub group: String,

@@ -11,6 +11,7 @@ use crate::host::Host;
 use crate::task::{self, Outcome, Task};
 use crate::util::file::{self, PartialPermissions};
 
+#[derive(Debug)]
 pub struct Copy {
     dest: String,
     src: PathBuf,

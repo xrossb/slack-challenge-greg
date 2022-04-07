@@ -9,6 +9,7 @@ use crate::host::Host;
 use crate::task::{self, Outcome, Task};
 use crate::util::error;
 
+#[derive(Debug)]
 pub struct Systemd {
     unit: String,
     state: ServiceState,
@@ -100,7 +101,7 @@ impl Task for Systemd {
     }
 }
 
-#[derive(PartialEq, Eq, Deserialize)]
+#[derive(Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ServiceState {
     Started,
