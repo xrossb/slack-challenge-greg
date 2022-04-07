@@ -2,6 +2,8 @@ use std::error::Error;
 use std::fmt::Debug;
 use std::io::Read;
 
+pub mod file;
+
 const DEFAULT_PORT: u16 = 22;
 
 pub trait Host: Debug {
