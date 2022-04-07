@@ -66,7 +66,7 @@ Hosts files are YAML files containing an list of target definitions. A single ta
 Tasks files are also YAML files, but contain a top-level object with two keys:
 
 * `tasks:` contains a list of task definitions which are always run when this tasks file is run.
-* `triggers:` also contains a list of task definitions, but are only run when another task includes it's name in its `trigger:` property and that task causes something to change on the systemm.
+* `triggers:` also contains a list of task definitions, but are only run when another task includes it's name in its `trigger:` property and that task causes something to change on the system.
 
 Task definitions use the following schema:
 
