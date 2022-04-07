@@ -209,3 +209,76 @@ Manage a systemd unit.
     # Required.
     state: started | stopped | restarted
 ```
+
+## Basic architecture of `greg`
+
+### Abstractions
+
+`greg` is underpinned by two abstractions; `Host` and `Task`.
+A `Task` applies some state or change to a `Host`.
+
+![](image/host_and_task.png)
+
+* `Host` exposes two methods:
+    * `exec(command)`: Run a command on the remote host.
+    * `upload(dest_path, file_content)`: Upload a file to the remote host.
+
+    Using these, all required operations can be implemented.
+
+* `Task` exposes `apply(host)`: Apply this task to a host.
+
+Right now, there is only a single implementation of `Host`, which uses the ssh2 library to issue commands and upload files.
+
+![](image/hosts.png)
+
+For every "kind" of task, there is a concrete implementation, i.e. `CopyTask` implements `Task`, which acts as the
+
+![](image/tasks.png)
+
+### Executing tasks
+
+The main flow of control between tasks is managed by a `TaskSequence`.
+
+![](image/task_sequence.png)
+
+In `greg`, a `TaskSequence` is created from config, containing an ordered collection (`Vec`) of tasks which always run, and a map (`HashMap`) of names to tasks for triggerable events.
+
+`apply_all` will apply all tasks to all hosts, with the following behaviour:
+
+```text
+run_task(task, host) =
+  changed = task.apply(host)
+  if changed:
+    foreach trigger in task.triggers:
+      run_task(events[trigger], host)
+
+foreach host in hosts:
+  foreach task in tasks:
+    run_task(host, task)
+```
+
+### Parsing configs
+
+The majority of parsing and validation is handled by a library called `serde`, which automates implementation of (de)serialisation.
+
+This way, parsing returns pre-validated `TaskFile` and `HostFile` structs, which are guaranteed to contain the correct fields/types.
+
+Since the `args:` field on tasks has different requirements depending on the `kind:` field (and the concrete `Task` also changes), the `TaskRegistry` is required.
+
+![](image/task_registry.png)
+
+1. At program startup, all of the available tasks are "registered" into the registry.
+
+    What is actually "registered" is the `kind:` string and its corresponding `TaskFactory` (a function).
+
+2. When a task needs to be created based on spec (from config), it matches the `kind:` to the appropriate factory and returns a new `Task`.
+
+    * `TaskSpec` contains the name, kind and args of a task.
+
+### All together
+
+1. All available task kinds are registered into the `TaskRegistry`.
+2. Config is parsed into `TaskFile` and `HostFile` structs.
+3. Using the `TaskRegistry` to create concrete tasks from the spec, a `TaskSequence` is assembled.
+4. A connection is established with each host, creating a usable `Host` from each `HostSpec` in the `HostFile`.
+5. Control is given to the `TaskSequence` to execute each `Task` against each `Host`.

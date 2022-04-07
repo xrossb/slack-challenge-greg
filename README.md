@@ -6,6 +6,7 @@ This project contains the source for a tool called `greg`.
 
 * Required configuration is implemented in `hosts.yml` and `tasks.yml`.
 * `./files` contains the PHP application.
+* `.devcontainer` was used to test `./bootstrap.sh`.
 
 ## Quick Start
 
