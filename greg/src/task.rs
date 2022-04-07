@@ -8,12 +8,13 @@ pub trait Task {
     fn apply(&self, host: &mut dyn Host) -> Result;
 }
 
-pub struct NamedTask {
+pub struct SequencedTask {
     pub name: String,
+    pub triggers: Vec<String>,
     task: Box<dyn Task>,
 }
 
-impl Task for NamedTask {
+impl Task for SequencedTask {
     fn apply(&self, host: &mut dyn Host) -> Result {
         self.task.apply(host)
     }
