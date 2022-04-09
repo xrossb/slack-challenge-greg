@@ -36,7 +36,7 @@ impl TaskSequence {
         Ok(sequence)
     }
 
-    pub fn apply_all(&self, hosts: &mut Vec<NamedHost>) -> Result<(), Box<dyn Error>> {
+    pub fn apply_all(&self, hosts: &mut [NamedHost]) -> Result<(), Box<dyn Error>> {
         for task in self.tasks.iter() {
             println!("\ntask: {}", task.name);
 
