@@ -1,5 +1,11 @@
 ---
 tasks:
+- name: Stop apache2
+  kind: systemd
+  args:
+    unit: apache2
+    state: stopped
+
 - name: Remove apache2 and php
   kind: apt
   args:
