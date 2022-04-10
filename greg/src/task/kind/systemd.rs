@@ -82,7 +82,8 @@ impl Systemd {
 
         for line in out.lines() {
             if line.starts_with("ActiveState=") {
-                return ServiceState::from_systemd(line.trim_start());
+                let active_state = line.replace("ActiveState=", "");
+                return ServiceState::from_systemd(&active_state);
             }
         }
 
